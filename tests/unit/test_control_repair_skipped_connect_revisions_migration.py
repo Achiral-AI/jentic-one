@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from jentic_one.migrations.run import downgrade, upgrade
+from jentic_one.migrations.run import STATE_CURRENT, downgrade, status, upgrade
 
 _DB = "control"
 _STAMP = "f54cbd91b63f"  # pragma: allowlist secret
@@ -33,8 +33,6 @@ def _tables(conn: sqlite3.Connection) -> set[str]:
     rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     return {row[0] for row in rows}
 
-
-_REPAIR = "9f110b37d4c9"  # pragma: allowlist secret
 
 _CONNECT_REVISIONS_COLUMNS = {
     table: columns for table, columns in _SKIPPED_COLUMNS.items() if table == "connect_sessions"
@@ -63,11 +61,6 @@ def _rebuild_skipped_state(
         conn.execute("UPDATE alembic_version SET version_num = ?", (_STAMP,))
 
 
-def _version(db_path: Path) -> str:
-    with sqlite3.connect(db_path) as conn:
-        return str(conn.execute("SELECT version_num FROM alembic_version").fetchone()[0])
-
-
 def _assert_skipped_schema_present(db_path: Path) -> None:
     with sqlite3.connect(db_path) as conn:
         assert "connect_session_revisions" in _tables(conn)
@@ -83,7 +76,7 @@ def test_upgrade_applies_revisions_skipped_by_the_reparent(sqlite_stack: Path) -
     upgrade(_DB)
 
     _assert_skipped_schema_present(db_path)
-    assert _version(db_path) == _REPAIR
+    assert status(_DB)[0] == STATE_CURRENT
 
 
 @pytest.mark.parametrize(
@@ -103,7 +96,7 @@ def test_upgrade_applies_only_the_missing_revision(
     upgrade(_DB)
 
     _assert_skipped_schema_present(db_path)
-    assert _version(db_path) == _REPAIR
+    assert status(_DB)[0] == STATE_CURRENT
 
 
 def test_upgrade_on_a_linear_install_leaves_the_schema_alone(sqlite_stack: Path) -> None:
