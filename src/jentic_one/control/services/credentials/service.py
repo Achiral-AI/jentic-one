@@ -50,6 +50,10 @@ from jentic_one.control.services.credentials.errors import (
 )
 from jentic_one.control.services.credentials.mapping import to_stored, to_wire
 from jentic_one.control.services.credentials.providers.base import UnknownProviderError
+from jentic_one.control.services.credentials.revocation import (
+    revocation_request,
+    revoke_upstream,
+)
 from jentic_one.control.services.credentials.schemas.credentials import (
     ApiKeyFull,
     ApiKeyRedacted,
@@ -954,8 +958,29 @@ class CredentialService(_CredentialAccessMixin):
         return view
 
     async def delete(self, credential_id: str, *, identity: Identity) -> None:
-        """Delete a credential by ID (cascade removes siblings) and its agent bindings."""
+        """Delete a credential by ID (cascade removes siblings) and its agent bindings.
+
+        An OAuth grant whose client names a ``revocation_url`` is revoked at the
+        vendor first, outside the write transaction; a failed revocation is
+        logged and does not stop the delete.
+        """
         access_filters = build_access_filters(identity, Credential, for_write=True)
+        async with self._ctx.control_db.session() as session:
+            visible = await CredentialRepository.get_by_id(
+                session, credential_id, filters=access_filters
+            )
+            revocation = (
+                revocation_request(
+                    self._ctx,
+                    await OAuthClientCredentialRepository.get_by_credential(session, credential_id),
+                    await OAuthTokenRepository.get_by_credential(session, credential_id),
+                )
+                if visible
+                else None
+            )
+        if revocation is not None:
+            await revoke_upstream(self._ctx, credential_id, revocation)
+
         async with self._ctx.control_db.transaction() as session:
             existing = await CredentialRepository.get_by_id(
                 session, credential_id, filters=access_filters
