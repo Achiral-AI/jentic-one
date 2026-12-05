@@ -186,7 +186,7 @@ components:
     BadRequest:
       content:
         application/problem+json:
-          example: &id369
+          example: &id370
             detail: The request was malformed or failed a precondition.
             instance: /example/path
             status: 400
@@ -3426,7 +3426,7 @@ components:
     ChangePasswordRequest:
       description: Payload for changing own password.
       examples:
-      - &id389
+      - &id390
         current_password: example-password
         new_password: example-new-password
       properties:
@@ -3486,7 +3486,7 @@ components:
     ConnectOptionsResponse:
       description: How a connection to one registry API would be made, scheme by scheme.
       examples:
-      - &id344
+      - &id345
         api_target_supported: true
         display_name: Gmail
         name: gmail
@@ -3849,7 +3849,7 @@ components:
         vanished row) all read as ``pending`` so the endpoint is not a lifecycle
         oracle either.
       examples:
-      - &id370
+      - &id371
         status: pending
       properties:
         status:
@@ -3867,7 +3867,7 @@ components:
     CreateAdminRequest:
       description: Payload for first-run admin creation (one-time setup).
       examples:
-      - &id394
+      - &id395
         email: admin@example.com
         first_name: Ada
         last_name: Lovelace
@@ -4438,7 +4438,7 @@ components:
     CurrentUserResponse:
       description: Current user profile.
       examples:
-      - &id388
+      - &id389
         active: true
         created_at: '2026-01-15T09:30:00Z'
         email: ada@example.com
@@ -4905,7 +4905,7 @@ components:
       additionalProperties: false
       description: Ask to change an existing credential binding; a human approves the change.
       examples:
-      - &id347
+      - &id348
         agent_id: agnt_6968b3984d1c238dbe7e2e29
         apply: true
         credential_id: cred_6968b39855d91a3561684b32
@@ -4987,7 +4987,7 @@ components:
     EditConnectionResponse:
       description: The opened edit session.
       examples:
-      - &id348
+      - &id349
         approval_url: https://jentic.example.com/app/connect-sessions/cs_6968b3983b8b91c75627bee5
         challenge: *id079
         poll_token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
@@ -5747,7 +5747,7 @@ components:
     ExecutionResponse:
       description: Execution record representation in API responses.
       examples:
-      - &id339
+      - &id340
         _links: *id096
         actor_id: agnt_6968b3984d1c238dbe7e2e29
         actor_type: agent
@@ -5916,7 +5916,7 @@ components:
     ExecutionStatsResponse:
       description: Aggregated execution statistics for the dashboard.
       examples:
-      - &id355
+      - &id356
         daily_buckets: &id099
         - *id098
         success_rate_percent: 93.75
@@ -6124,6 +6124,21 @@ components:
       - type
       - can_bind
       type: object
+    ExplainHeldExecutionRequest:
+      additionalProperties: false
+      description: The filing agent's explanation of why it made a held call.
+      examples:
+      - &id339
+        reason: Customer 4821 asked for a replacement order
+      properties:
+        reason:
+          description: One or two sentences on why the call is needed, shown to the reviewer as the agent's own claim. Control and text-direction characters are removed and the text is cut to 1024 characters.
+          maxLength: 4096
+          minLength: 1
+          type: string
+      required:
+      - reason
+      type: object
     GovernedHostsResponse:
       description: |-
         The caller's governed host set (canonical order) with its change digest.
@@ -6138,7 +6153,7 @@ components:
         This is a documented deviation from the list-endpoint pagination
         convention.
       examples:
-      - &id340
+      - &id341
         data: &id106
         - api.github.com
         - api.stripe.com
@@ -6214,12 +6229,14 @@ components:
       - &id335
         _links: &id107
           execution: https://jentic.example.com/executions/exec_6968b3982706c619fe73f0cf
+          explain: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6:explain
           result: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6/result
           self: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6
           withdraw: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6:withdraw
         agent_id: agnt_6968b3984d1c238dbe7e2e29
         agent_name: billing-assistant
         agent_owner_id: usr_6968b3987ee4c3ec0b4ee3b9
+        agent_reason: Customer 4821 asked for a replacement order
         api_name: stripe
         api_vendor: stripe.com
         api_version: '2024-04-10'
@@ -6266,6 +6283,13 @@ components:
           description: The agent's owner; null for an ownerless agent (admin-only).
           examples:
           - usr_6968b3987ee4c3ec0b4ee3b9
+          type:
+          - string
+          - 'null'
+        agent_reason:
+          description: Why the agent says it made the call, in its own words, sent with `:explain` after the call was held. Unverified; null when the agent gave no reason.
+          examples:
+          - Customer 4821 asked for a replacement order
           type:
           - string
           - 'null'
@@ -6425,6 +6449,7 @@ components:
       examples:
       - &id109
         execution: https://jentic.example.com/executions/exec_6968b3982706c619fe73f0cf
+        explain: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6:explain
         result: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6/result
         self: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6
         withdraw: https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6:withdraw
@@ -6433,6 +6458,13 @@ components:
           description: The execution record, once the approved call has run.
           examples:
           - https://jentic.example.com/executions/exec_6968b3982706c619fe73f0cf
+          type:
+          - string
+          - 'null'
+        explain:
+          description: Explain why the agent made the call, for the reviewer. Present while it is pending and not yet explained; only the agent that filed it may use it.
+          examples:
+          - https://jentic.example.com/executions/holds/held_6968b398a1c4e2d07b5f93c6:explain
           type:
           - string
           - 'null'
@@ -6465,6 +6497,7 @@ components:
         data: &id110
         - _links: *id109
           agent_id: agnt_6968b3984d1c238dbe7e2e29
+          agent_reason: Customer 4821 asked for a replacement order
           api_name: stripe
           api_vendor: stripe.com
           api_version: '2024-04-10'
@@ -6517,6 +6550,7 @@ components:
       - &id338
         _links: *id109
         agent_id: agnt_6968b3984d1c238dbe7e2e29
+        agent_reason: Customer 4821 asked for a replacement order
         api_name: stripe
         api_vendor: stripe.com
         api_version: '2024-04-10'
@@ -6547,6 +6581,13 @@ components:
           examples:
           - agnt_6968b3984d1c238dbe7e2e29
           type: string
+        agent_reason:
+          description: Why the agent says it made the call, in its own words, sent with `:explain` after the call was held. Unverified; null when the agent gave no reason.
+          examples:
+          - Customer 4821 asked for a replacement order
+          type:
+          - string
+          - 'null'
         api_name:
           description: Name of the API called.
           examples:
@@ -6811,7 +6852,7 @@ components:
         it *thinks* it is pointed to confirm it is talking to the intended backend
         (e.g. a local install vs. a remote one) before diagnosing "missing" data.
       examples:
-      - &id343
+      - &id344
         backend: remote
         broker_url: https://broker.jentic.example.com
         canonical_base_url: https://jentic.example.com
@@ -6866,7 +6907,7 @@ components:
       additionalProperties: false
       description: Start connecting a credential for a vendor or a registry API.
       examples:
-      - &id345
+      - &id346
         agent_id: agnt_6968b3984d1c238dbe7e2e29
         api: *id111
         auth_type: oauth2
@@ -6965,7 +7006,7 @@ components:
       type: object
     IntegrationsConnectResponse:
       examples:
-      - &id346
+      - &id347
         approval_url: https://jentic.example.com/app/connect-sessions/cs_6968b3983b8b91c75627bee5
         poll_token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
         resolved_flow: authorization_code
@@ -7006,7 +7047,7 @@ components:
     IntrospectResponse:
       description: RFC 7662 introspection response.
       examples:
-      - &id371
+      - &id372
         active: true
         exp: 1769903999
         scope: apis:read capabilities:execute
@@ -7052,7 +7093,7 @@ components:
     InviteIssuedResponse:
       description: Response when an invite token is issued.
       examples:
-      - &id393
+      - &id394
         expires_at: '2026-01-22T09:30:00Z'
         token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
       properties:
@@ -7113,7 +7154,7 @@ components:
     JobListResponse:
       description: Paginated list of jobs.
       examples:
-      - &id350
+      - &id351
         data: &id115
         - _links: *id114
           actor_id: agnt_6968b3984d1c238dbe7e2e29
@@ -7154,7 +7195,7 @@ components:
     JobResponse:
       description: Job representation in API responses.
       examples:
-      - &id351
+      - &id352
         _links: *id114
         actor_id: agnt_6968b3984d1c238dbe7e2e29
         actor_type: agent
@@ -7318,7 +7359,7 @@ components:
     McpConfigRegistrationRequest:
       description: Report that an MCP config entry was written for one agent runtime.
       examples:
-      - &id353
+      - &id354
         runtime: cursor
       properties:
         runtime:
@@ -7332,7 +7373,7 @@ components:
     McpConfigRegistrationResponse:
       description: Acknowledgement of a config-registration report.
       examples:
-      - &id354
+      - &id355
         recorded: true
         runtime: cursor
       properties:
@@ -7668,7 +7709,7 @@ components:
       additionalProperties: false
       description: Payload for creating a new note.
       examples:
-      - &id358
+      - &id359
         body: Stripe returns 401 unless the secret key is sent as a Bearer token; Basic auth with an empty password also works.
         confidence: observed
         related_execution_id: exec_6968b3982706c619fe73f0cf
@@ -7745,7 +7786,7 @@ components:
     NoteListResponse:
       description: Cursor-paginated list of notes.
       examples:
-      - &id357
+      - &id358
         data: &id130
         - _links: *id129
           body: Stripe returns 401 unless the secret key is sent as a Bearer token; Basic auth with an empty password also works.
@@ -7828,7 +7869,7 @@ components:
     NoteResponse:
       description: Full note resource response.
       examples:
-      - &id359
+      - &id360
         _links: *id129
         body: Stripe returns 401 unless the secret key is sent as a Bearer token; Basic auth with an empty password also works.
         confidence: observed
@@ -7939,7 +7980,7 @@ components:
       additionalProperties: false
       description: Payload for updating an existing note (partial).
       examples:
-      - &id360
+      - &id361
         body: Stripe returns 401 unless the secret key is sent as a Bearer token; Basic auth with an empty password also works.
         confidence: verified
         related_execution_id: exec_6968b3982706c619fe73f0cf
@@ -8210,7 +8251,7 @@ components:
     OAuthAppRegistrationListResponse:
       description: Paginated list of OAuth app registrations.
       examples:
-      - &id361
+      - &id362
         data: &id139
         - api_vendor: github
           authorization_endpoint: https://github.com/login/device/code
@@ -8267,7 +8308,7 @@ components:
         ``secret_last_rotated_at`` so an admin can see rotation history without
         being able to read the material.
       examples:
-      - &id362
+      - &id363
         api_vendor: github
         authorization_endpoint: https://github.com/login/device/code
         authorize_url: https://github.com/login/oauth/authorize
@@ -8421,7 +8462,7 @@ components:
       additionalProperties: false
       description: Rotate the client secret on an auth-code registration.
       examples:
-      - &id364
+      - &id365
         client_secret: example-secret
       properties:
         client_secret:
@@ -8439,7 +8480,7 @@ components:
       additionalProperties: false
       description: Partial update — fields not present are left untouched.
       examples:
-      - &id363
+      - &id364
         authorization_endpoint: https://github.com/login/device/code
         authorize_url: https://github.com/login/oauth/authorize
         default_scopes: &id141
@@ -8542,7 +8583,7 @@ components:
         ``oauth-clients:write`` — so global redaction buys nothing worth that
         collision.
       examples:
-      - &id367
+      - &id368
         action: approve
         state: eyJfcHVycG9zZSI6ICJleGFtcGxlIn0=.5d41402abc4b2a76b9719d911017c592
       properties:
@@ -8571,7 +8612,7 @@ components:
         metadata — so the anonymous poll endpoint cannot be used to read client
         details out of the registry.
       examples:
-      - &id368
+      - &id369
         status: approved
       properties:
         status:
@@ -8912,7 +8953,7 @@ components:
     OAuthClientRegistrationRequest:
       description: POST /oauth-clients request body (RFC 7591 client metadata subset).
       examples:
-      - &id365
+      - &id366
         application_type: native
         client_name: Cursor
         grant_types: &id146
@@ -9013,7 +9054,7 @@ components:
         ``registration_access_token`` (D12 — no RFC 7592 self-management surface;
         clients retry ``/authorize``, they don't poll).
       examples:
-      - &id366
+      - &id367
         application_type: native
         client_id: oc_Xk3vQ9mT2pLw8RzN5bYc1HdF7gJs4AeU
         client_id_issued_at: 1767225600
@@ -9791,7 +9832,7 @@ components:
     OperationInspectResult:
       description: Full structural detail for a resolved operation.
       examples:
-      - &id342
+      - &id343
         api: *id164
         auth: &id168
         - *id165
@@ -10675,7 +10716,7 @@ components:
     PermissionListResponse:
       description: List of available permissions.
       examples:
-      - &id378
+      - &id379
         data: &id180
         - description: Create, update, and disable users
           grantable_by_caller: true
@@ -11420,7 +11461,7 @@ components:
     RedeemInviteRequest:
       description: Payload for redeeming an invite token.
       examples:
-      - &id395
+      - &id396
         invite_token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
         password: example-password
       properties:
@@ -11447,7 +11488,7 @@ components:
     RegisterRequest:
       description: POST /register request body.
       examples:
-      - &id379
+      - &id380
         client_name: invoice-reconciler
         grant_types: &id198
         - urn:ietf:params:oauth:grant-type:jwt-bearer
@@ -11503,7 +11544,7 @@ components:
     RegisterResponse:
       description: POST /register 201 response.
       examples:
-      - &id380
+      - &id381
         claim_token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
         client_id: agnt_6968b3984d1c238dbe7e2e29
         grant_types: &id200
@@ -11566,7 +11607,7 @@ components:
     RegistrationStatusResponse:
       description: GET /register/{agent_id} response.
       examples:
-      - &id381
+      - &id382
         client_id: agnt_6968b3984d1c238dbe7e2e29
         grant_types: &id201
         - urn:ietf:params:oauth:grant-type:jwt-bearer
@@ -12060,7 +12101,7 @@ components:
         secret-less client's lineage binding; ignored on the bearer-authenticated
         JSON arm, where the platform identity scopes the revocation instead.
       examples:
-      - &id372
+      - &id373
         client_id: oc_Xk3vQ9mT2pLw8RzN5bYc1HdF7gJs4AeU
         token: rt_example-refresh-token
         token_type_hint: refresh_token
@@ -12091,7 +12132,7 @@ components:
     RootHealthResponse:
       description: Liveness body of the canonical root ``GET /health`` probe.
       examples:
-      - &id341
+      - &id342
         status: ok
         version: 1.0.0
       properties:
@@ -12151,7 +12192,7 @@ components:
     RuleSetCreateRequest:
       description: Create a shared permission rule set (theme 5 phase 1, Q-04).
       examples:
-      - &id375
+      - &id376
         description: Allows GET requests to the Stripe API; denies everything else.
         name: Stripe read-only
         rules: &id222
@@ -12185,7 +12226,7 @@ components:
     RuleSetListResponse:
       description: Paginated list of rule sets.
       examples:
-      - &id374
+      - &id375
         data: &id223
         - created_at: '2026-01-15T09:30:00Z'
           created_by: usr_6968b3987ee4c3ec0b4ee3b9
@@ -12223,7 +12264,7 @@ components:
     RuleSetResponse:
       description: Rule set detail — the ordered rules plus its referencing-binding count.
       examples:
-      - &id376
+      - &id377
         binding_count: 3
         created_at: '2026-01-15T09:30:00Z'
         created_by: usr_6968b3987ee4c3ec0b4ee3b9
@@ -12350,7 +12391,7 @@ components:
     RuleSetUpdateRequest:
       description: Rename or re-describe a rule set.
       examples:
-      - &id377
+      - &id378
         description: Allows GET requests to the Stripe API; denies everything else.
         name: Stripe read-only
       properties:
@@ -12445,7 +12486,7 @@ components:
       additionalProperties: false
       description: POST /search request body.
       examples:
-      - &id382
+      - &id383
         apis: &id226
         - stripe.com/stripe
         cursor: eyJkIjogMC4yODE2LCAiaWQiOiAib3BfZjkyZDY5ZjE2MjFmMzgxYmNlOGFhZmY0NzA1M2M2MWIwNjlmZmUzNCJ9
@@ -12499,7 +12540,7 @@ components:
     SearchResponse:
       description: Cursor-paginated search results page.
       examples:
-      - &id383
+      - &id384
         data: &id229
         - *id228
         has_more: true
@@ -12881,7 +12922,7 @@ components:
     SetPermissionsRequest:
       description: Request body for setting user permissions.
       examples:
-      - &id392
+      - &id393
         permissions: &id237
         - users:write
         - agents:read
@@ -13174,7 +13215,7 @@ components:
     TokenResponse:
       description: Token endpoint success response.
       examples:
-      - &id373
+      - &id374
         access_token: at_example-access-token
         expires_in: 3600
         id_token: example-id-token
@@ -13312,7 +13353,7 @@ components:
     UsageResponse:
       description: Full usage statistics response.
       examples:
-      - &id356
+      - &id357
         bucket_seconds: 86400
         buckets: &id243
         - *id242
@@ -13516,7 +13557,7 @@ components:
     UserCreateRequest:
       description: Request body for creating a new user.
       examples:
-      - &id386
+      - &id387
         email: ada@example.com
         first_name: Ada
         last_name: Lovelace
@@ -13561,7 +13602,7 @@ components:
     UserCreatedResponse:
       description: Response after user creation including invite token.
       examples:
-      - &id387
+      - &id388
         invite_expires_at: '2026-01-22T09:30:00Z'
         invite_token: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
         user: &id249
@@ -13603,7 +13644,7 @@ components:
     UserListResponse:
       description: Paginated list of users.
       examples:
-      - &id385
+      - &id386
         data: &id250
         - active: true
           auth_provider: external
@@ -13647,7 +13688,7 @@ components:
     UserResponse:
       description: User representation in API responses.
       examples:
-      - &id390
+      - &id391
         active: true
         auth_provider: external
         created_at: '2026-01-15T09:30:00Z'
@@ -13748,7 +13789,7 @@ components:
     UserUpdateRequest:
       description: Request body for updating a user.
       examples:
-      - &id391
+      - &id392
         email: ada.lovelace@example.com
         first_name: Ada
         last_name: Lovelace
@@ -13783,7 +13824,7 @@ components:
       type: object
     VendorAuthCapabilitiesResponse:
       examples:
-      - &id397
+      - &id398
         display_name: GitHub
         flows: &id251
         - kind: authorization_code
@@ -13837,7 +13878,7 @@ components:
     VendorListResponse:
       description: The vendors the caller can connect a credential for.
       examples:
-      - &id396
+      - &id397
         data: &id253
         - catalog_api_id: github.com/api.github.com
           display_name: GitHub
@@ -13976,7 +14017,7 @@ components:
     VersionResponse:
       description: The running app version and the latest release known to this backend.
       examples:
-      - &id384
+      - &id385
         current: 0.42.2
         latest: 0.43.0
         update_available: true
@@ -18279,9 +18320,11 @@ paths:
         ``must_change_password`` gate are re-read from the database at re-mint.
         Refusal modes: 401 ``session_expired`` once the original authentication is
         older than the absolute window (``admin.auth.session_ttl_seconds``), 401
-        ``unauthorized`` from the auth gate for a disabled, deleted or unknown user,
-        and 401 ``invalid_credentials`` for non-user tokens or opaque (non-JWT)
-        credentials. Clients should then send the user back to login.
+        ``unauthorized`` from the auth gate for a disabled, deleted or unknown user
+        and for an ``actor_type: agent`` token whose subject is not an active agent,
+        and 401 ``invalid_credentials`` for a token missing the ``auth_time``
+        anchor, an active agent's token, or opaque (non-JWT) credentials. Clients
+        should then send the user back to login.
       operationId: refreshSession
       responses:
         '200':
@@ -21203,7 +21246,7 @@ paths:
         '410':
           content:
             application/problem+json:
-              example: &id352
+              example: &id353
                 detail: The resource is no longer available and the operation has self-closed.
                 instance: /example/path
                 status: 410
@@ -21281,16 +21324,72 @@ paths:
       tags:
       - Held Executions
     summary: Approve or deny a held execution
+  /executions/holds/{held_execution_id}:explain:
+    description: '`POST`: Explain a held execution.'
+    post:
+      description: |-
+        Say why a held call is needed — the agent that filed it only, once.
+
+        The reviewer sees the reason beside the request, as the agent's own claim.
+        Its owner or an ``org:admin`` gets ``403``; any caller who cannot see the
+        call gets ``404``, as if it did not exist. A call that is no longer
+        pending, or one already explained, answers ``409``. A reason with no
+        readable text left once cleaned answers ``400``.
+      operationId: explainHeldExecution
+      parameters:
+      - $ref: '#/components/parameters/PathHeldExecutionId'
+      requestBody:
+        content:
+          application/json:
+            example: *id339
+            schema:
+              $ref: '#/components/schemas/ExplainHeldExecutionRequest'
+        description: The filing agent's explanation of why it made a held call.
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              example: *id338
+              schema:
+                $ref: '#/components/schemas/HeldExecutionResponse'
+          description: Successful Response
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+      security:
+      - BearerAuth: []
+      - OAuth2: []
+      summary: Explain a held execution
+      tags:
+      - Held Executions
+    summary: Explain a held execution
   /executions/holds/{held_execution_id}:withdraw:
     description: '`POST`: Withdraw a held execution.'
     post:
       description: |-
         Abandon a held execution — the agent that filed it only.
 
-        The call becomes ``withdrawn`` and never runs; no result is written. Any
-        other caller gets ``404``, as if it did not exist; one that is no longer
-        pending (decided, expired or already withdrawn) answers ``409``. Owners and
-        admins use ``:decide`` with ``deny`` instead.
+        The call becomes ``withdrawn`` and never runs; no result is written. Its
+        owner or an ``org:admin`` gets ``403`` and denies it with ``:decide``
+        instead; any caller who cannot see the call gets ``404``, as if it did not
+        exist. One that is no longer pending (decided, expired or already
+        withdrawn) answers ``409``.
       operationId: withdrawHeldExecution
       parameters:
       - $ref: '#/components/parameters/PathHeldExecutionId'
@@ -21351,7 +21450,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id339
+              example: *id340
               schema:
                 $ref: '#/components/schemas/ExecutionResponse'
           description: Successful Response
@@ -21429,7 +21528,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id340
+              example: *id341
               schema:
                 $ref: '#/components/schemas/GovernedHostsResponse'
           description: Successful Response
@@ -21479,7 +21578,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id341
+              example: *id342
               schema:
                 $ref: '#/components/schemas/RootHealthResponse'
           description: Successful Response
@@ -21572,7 +21671,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id342
+              example: *id343
               schema:
                 $ref: '#/components/schemas/OperationInspectResult'
             application/openapi+yaml:
@@ -21626,7 +21725,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id343
+              example: *id344
               schema:
                 $ref: '#/components/schemas/InstanceIdentityResponse'
           description: Successful Response
@@ -21712,7 +21811,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id344
+              example: *id345
               schema:
                 $ref: '#/components/schemas/ConnectOptionsResponse'
           description: Successful Response
@@ -21769,7 +21868,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id345
+            example: *id346
             schema:
               $ref: '#/components/schemas/IntegrationsConnectRequest'
         description: Start connecting a credential for a vendor or a registry API.
@@ -21778,7 +21877,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id346
+              example: *id347
               schema:
                 $ref: '#/components/schemas/IntegrationsConnectResponse'
           description: Successful Response
@@ -21843,7 +21942,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id347
+            example: *id348
             schema:
               $ref: '#/components/schemas/EditConnectionRequest'
         description: Ask to change an existing credential binding; a human approves the change.
@@ -21852,7 +21951,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id348
+              example: *id349
               schema:
                 $ref: '#/components/schemas/EditConnectionResponse'
           description: Successful Response
@@ -21924,7 +22023,7 @@ paths:
         examples:
           example:
             summary: Example query value for `status`
-            value: &id349
+            value: &id350
             - running
         in: query
         name: status
@@ -21932,7 +22031,7 @@ paths:
         schema:
           description: Only return jobs in one of these states; repeat the parameter for several.
           examples:
-          - *id349
+          - *id350
           items:
             examples:
             - running
@@ -22012,7 +22111,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id350
+              example: *id351
               schema:
                 $ref: '#/components/schemas/JobListResponse'
           description: Successful Response
@@ -22061,7 +22160,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id351
+              example: *id352
               schema:
                 $ref: '#/components/schemas/JobResponse'
           description: Successful Response
@@ -22205,7 +22304,7 @@ paths:
         '410':
           content:
             application/problem+json:
-              example: *id352
+              example: *id353
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: Gone
@@ -22252,7 +22351,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id351
+              example: *id352
               schema:
                 $ref: '#/components/schemas/JobResponse'
           description: Successful Response
@@ -22299,7 +22398,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id353
+            example: *id354
             schema:
               $ref: '#/components/schemas/McpConfigRegistrationRequest'
         description: Report that an MCP config entry was written for one agent runtime.
@@ -22308,7 +22407,7 @@ paths:
         '202':
           content:
             application/json:
-              example: *id354
+              example: *id355
               schema:
                 $ref: '#/components/schemas/McpConfigRegistrationResponse'
           description: Successful Response
@@ -22401,7 +22500,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id355
+              example: *id356
               schema:
                 $ref: '#/components/schemas/ExecutionStatsResponse'
           description: Successful Response
@@ -22549,7 +22648,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id356
+              example: *id357
               schema:
                 $ref: '#/components/schemas/UsageResponse'
           description: Successful Response
@@ -22716,7 +22815,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id357
+              example: *id358
               schema:
                 $ref: '#/components/schemas/NoteListResponse'
           description: Successful Response
@@ -22746,7 +22845,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id358
+            example: *id359
             schema:
               $ref: '#/components/schemas/NoteCreateRequest'
         description: Payload for creating a new note.
@@ -22755,7 +22854,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id359
+              example: *id360
               schema:
                 $ref: '#/components/schemas/NoteResponse'
           description: Successful Response
@@ -22865,7 +22964,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id359
+              example: *id360
               schema:
                 $ref: '#/components/schemas/NoteResponse'
           description: Successful Response
@@ -22926,7 +23025,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id360
+            example: *id361
             schema:
               $ref: '#/components/schemas/NoteUpdateRequest'
         description: Payload for updating an existing note (partial).
@@ -22935,7 +23034,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id359
+              example: *id360
               schema:
                 $ref: '#/components/schemas/NoteResponse'
           description: Successful Response
@@ -23055,7 +23154,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id361
+              example: *id362
               schema:
                 $ref: '#/components/schemas/OAuthAppRegistrationListResponse'
           description: Successful Response
@@ -23107,7 +23206,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id362
+              example: *id363
               schema:
                 $ref: '#/components/schemas/OAuthAppRegistrationResponse'
           description: Successful Response
@@ -23205,7 +23304,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id362
+              example: *id363
               schema:
                 $ref: '#/components/schemas/OAuthAppRegistrationResponse'
           description: Successful Response
@@ -23256,7 +23355,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id363
+            example: *id364
             schema:
               $ref: '#/components/schemas/OAuthAppRegistrationUpdateRequest'
         description: Partial update — fields not present are left untouched.
@@ -23265,7 +23364,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id362
+              example: *id363
               schema:
                 $ref: '#/components/schemas/OAuthAppRegistrationResponse'
           description: Successful Response
@@ -23317,7 +23416,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id364
+            example: *id365
             schema:
               $ref: '#/components/schemas/OAuthAppRegistrationRotateSecretRequest'
         description: Rotate the client secret on an auth-code registration.
@@ -23326,7 +23425,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id362
+              example: *id363
               schema:
                 $ref: '#/components/schemas/OAuthAppRegistrationResponse'
           description: Successful Response
@@ -23378,7 +23477,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id365
+            example: *id366
             schema:
               $ref: '#/components/schemas/OAuthClientRegistrationRequest'
         description: POST /oauth-clients request body (RFC 7591 client metadata subset).
@@ -23387,7 +23486,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id366
+              example: *id367
               schema:
                 $ref: '#/components/schemas/OAuthClientRegistrationResponse'
           description: Successful Response
@@ -23485,7 +23584,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id367
+            example: *id368
             schema:
               $ref: '#/components/schemas/OAuthApprovalDecisionRequest'
         description: |-
@@ -23508,14 +23607,14 @@ paths:
         '200':
           content:
             application/json:
-              example: *id368
+              example: *id369
               schema:
                 $ref: '#/components/schemas/OAuthApprovalStatusResponse'
           description: Successful Response
         '400':
           content:
             application/problem+json:
-              example: *id369
+              example: *id370
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: Malformed, tampered, or expired approval-state blob.
@@ -23570,14 +23669,14 @@ paths:
         '200':
           content:
             application/json:
-              example: *id368
+              example: *id369
               schema:
                 $ref: '#/components/schemas/OAuthApprovalStatusResponse'
           description: Successful Response
         '400':
           content:
             application/problem+json:
-              example: *id369
+              example: *id370
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: Malformed, tampered, or expired approval-state blob.
@@ -23699,14 +23798,14 @@ paths:
         '200':
           content:
             application/json:
-              example: *id370
+              example: *id371
               schema:
                 $ref: '#/components/schemas/ConsentAgentStatusResponse'
           description: Successful Response
         '400':
           content:
             application/problem+json:
-              example: *id369
+              example: *id370
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: Malformed, tampered, or expired agent-status blob.
@@ -23775,14 +23874,14 @@ paths:
         '200':
           content:
             application/json:
-              example: *id371
+              example: *id372
               schema:
                 $ref: '#/components/schemas/IntrospectResponse'
           description: Successful Response
         '400':
           content:
             application/problem+json:
-              example: *id369
+              example: *id370
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: 'Malformed request body (missing `token`). JSON requests get platform Problem Details (`type: invalid_request`); form-encoded (RFC 7662 §2.1) requests get the RFC 6749 §5.2 dialect: `{"error": "invalid_request", "error_description": "..."}`. An unknown, invalid, or expired token value is never an error — it is 200 `{"active": false}` (RFC 7662 §2.2).'
@@ -23842,7 +23941,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id372
+            example: *id373
             schema:
               $ref: '#/components/schemas/RevokeRequest'
           application/x-www-form-urlencoded:
@@ -24016,7 +24115,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id373
+              example: *id374
               schema:
                 $ref: '#/components/schemas/TokenResponse'
           description: Successful Response
@@ -24101,7 +24200,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id374
+              example: *id375
               schema:
                 $ref: '#/components/schemas/RuleSetListResponse'
           description: Successful Response
@@ -24142,7 +24241,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id375
+            example: *id376
             schema:
               $ref: '#/components/schemas/RuleSetCreateRequest'
         description: Create a shared permission rule set (theme 5 phase 1, Q-04).
@@ -24151,7 +24250,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id376
+              example: *id377
               schema:
                 $ref: '#/components/schemas/RuleSetResponse'
           description: Successful Response
@@ -24227,7 +24326,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id376
+              example: *id377
               schema:
                 $ref: '#/components/schemas/RuleSetResponse'
           description: Successful Response
@@ -24269,7 +24368,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id377
+            example: *id378
             schema:
               $ref: '#/components/schemas/RuleSetUpdateRequest'
         description: Rename or re-describe a rule set.
@@ -24278,7 +24377,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id376
+              example: *id377
               schema:
                 $ref: '#/components/schemas/RuleSetResponse'
           description: Successful Response
@@ -24385,7 +24484,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id378
+              example: *id379
               schema:
                 $ref: '#/components/schemas/PermissionListResponse'
           description: Successful Response
@@ -24418,7 +24517,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id379
+            example: *id380
             schema:
               $ref: '#/components/schemas/RegisterRequest'
         description: POST /register request body.
@@ -24427,7 +24526,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id380
+              example: *id381
               schema:
                 $ref: '#/components/schemas/RegisterResponse'
           description: Successful Response
@@ -24521,7 +24620,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id381
+              example: *id382
               schema:
                 $ref: '#/components/schemas/RegistrationStatusResponse'
           description: Successful Response
@@ -24594,7 +24693,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id382
+            example: *id383
             schema:
               $ref: '#/components/schemas/SearchRequest'
         description: POST /search request body.
@@ -24603,7 +24702,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id383
+              example: *id384
               schema:
                 $ref: '#/components/schemas/SearchResponse'
           description: Successful Response
@@ -24644,7 +24743,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id384
+              example: *id385
               schema:
                 $ref: '#/components/schemas/VersionResponse'
           description: Successful Response
@@ -24719,7 +24818,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id385
+              example: *id386
               schema:
                 $ref: '#/components/schemas/UserListResponse'
           description: Successful Response
@@ -24749,7 +24848,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id386
+            example: *id387
             schema:
               $ref: '#/components/schemas/UserCreateRequest'
         description: Request body for creating a new user.
@@ -24758,7 +24857,7 @@ paths:
         '201':
           content:
             application/json:
-              example: *id387
+              example: *id388
               schema:
                 $ref: '#/components/schemas/UserCreatedResponse'
           description: Successful Response
@@ -24792,7 +24891,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id388
+              example: *id389
               schema:
                 $ref: '#/components/schemas/CurrentUserResponse'
           description: Successful Response
@@ -24830,7 +24929,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id389
+            example: *id390
             schema:
               $ref: '#/components/schemas/ChangePasswordRequest'
         description: Payload for changing own password.
@@ -24921,7 +25020,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id390
+              example: *id391
               schema:
                 $ref: '#/components/schemas/UserResponse'
           description: Successful Response
@@ -24960,7 +25059,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id391
+            example: *id392
             schema:
               $ref: '#/components/schemas/UserUpdateRequest'
         description: Request body for updating a user.
@@ -24969,7 +25068,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id390
+              example: *id391
               schema:
                 $ref: '#/components/schemas/UserResponse'
           description: Successful Response
@@ -25020,7 +25119,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id392
+            example: *id393
             schema:
               $ref: '#/components/schemas/SetPermissionsRequest'
         description: Request body for setting user permissions.
@@ -25029,7 +25128,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id390
+              example: *id391
               schema:
                 $ref: '#/components/schemas/UserResponse'
           description: Successful Response
@@ -25161,7 +25260,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id393
+              example: *id394
               schema:
                 $ref: '#/components/schemas/InviteIssuedResponse'
           description: Successful Response
@@ -25208,7 +25307,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id394
+            example: *id395
             schema:
               $ref: '#/components/schemas/CreateAdminRequest'
         description: Payload for first-run admin creation (one-time setup).
@@ -25221,7 +25320,7 @@ paths:
         '410':
           content:
             application/problem+json:
-              example: *id352
+              example: *id353
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
           description: Setup already complete — the first admin exists and this endpoint is closed.
@@ -25246,7 +25345,7 @@ paths:
       requestBody:
         content:
           application/json:
-            example: *id395
+            example: *id396
             schema:
               $ref: '#/components/schemas/RedeemInviteRequest'
         description: Payload for redeeming an invite token.
@@ -25285,7 +25384,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id396
+              example: *id397
               schema:
                 $ref: '#/components/schemas/VendorListResponse'
           description: Successful Response
@@ -25362,7 +25461,7 @@ paths:
         '200':
           content:
             application/json:
-              example: *id397
+              example: *id398
               schema:
                 $ref: '#/components/schemas/VendorAuthCapabilitiesResponse'
           description: Successful Response
