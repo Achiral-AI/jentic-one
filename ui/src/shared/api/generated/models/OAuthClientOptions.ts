@@ -23,6 +23,10 @@ export type OAuthClientOptions = {
      */
     redirect_uri?: (string | null);
     /**
+     * The vendor's RFC 7009 token revocation endpoint. Deleting the credential revokes its grant there first.
+     */
+    revocation_url?: (string | null);
+    /**
      * RFC 6749 §2.3.1 client authentication: the secret in the body, or HTTP Basic.
      */
     token_auth_method?: OAuthClientOptions.token_auth_method;
