@@ -10417,6 +10417,12 @@ type CreateCredentialJSONBody struct {
 	union json.RawMessage
 }
 
+// DeleteCredentialParams defines parameters for DeleteCredential.
+type DeleteCredentialParams struct {
+	// Revoke Revoke the OAuth grant at the vendor first, when the credential's client names a revocation_url. Pass false when another credential still relies on the same grant: a vendor such as Google revokes every scope of a grant together.
+	Revoke *bool `form:"revoke,omitempty" json:"revoke,omitempty"`
+}
+
 // UpdateCredentialJSONBody defines parameters for UpdateCredential.
 type UpdateCredentialJSONBody struct {
 	union json.RawMessage
@@ -13746,7 +13752,7 @@ type ClientInterface interface {
 	// Delete a credential.
 	//
 	// Corresponds with DELETE /credentials/{credential_id} (the `DeleteCredential` operationId).
-	DeleteCredential(ctx context.Context, credentialId PathCredentialId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	DeleteCredential(ctx context.Context, credentialId PathCredentialId, params *DeleteCredentialParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetCredential Get credential
 	//
@@ -17848,8 +17854,8 @@ func (c *Client) ListProviders(ctx context.Context, reqEditors ...RequestEditorF
 // Delete a credential.
 //
 // Corresponds with DELETE /credentials/{credential_id} (the `DeleteCredential` operationId).
-func (c *Client) DeleteCredential(ctx context.Context, credentialId PathCredentialId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteCredentialRequest(c.Server, credentialId)
+func (c *Client) DeleteCredential(ctx context.Context, credentialId PathCredentialId, params *DeleteCredentialParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteCredentialRequest(c.Server, credentialId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -25265,7 +25271,7 @@ func NewListProvidersRequest(server string) (*http.Request, error) {
 }
 
 // NewDeleteCredentialRequest constructs an http.Request for the DeleteCredential method
-func NewDeleteCredentialRequest(server string, credentialId PathCredentialId) (*http.Request, error) {
+func NewDeleteCredentialRequest(server string, credentialId PathCredentialId, params *DeleteCredentialParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -25288,6 +25294,33 @@ func NewDeleteCredentialRequest(server string, credentialId PathCredentialId) (*
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Revoke != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "revoke", *params.Revoke, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
@@ -31187,7 +31220,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /credentials/{credential_id} (the `DeleteCredential` operationId).
-	DeleteCredentialWithResponse(ctx context.Context, credentialId PathCredentialId, reqEditors ...RequestEditorFn) (*DeleteCredentialHTTPResp, error)
+	DeleteCredentialWithResponse(ctx context.Context, credentialId PathCredentialId, params *DeleteCredentialParams, reqEditors ...RequestEditorFn) (*DeleteCredentialHTTPResp, error)
 
 	// GetCredentialWithResponse Get credential
 	//
@@ -50965,8 +50998,8 @@ func (c *ClientWithResponses) ListProvidersWithResponse(ctx context.Context, req
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /credentials/{credential_id} (the `DeleteCredential` operationId).
-func (c *ClientWithResponses) DeleteCredentialWithResponse(ctx context.Context, credentialId PathCredentialId, reqEditors ...RequestEditorFn) (*DeleteCredentialHTTPResp, error) {
-	rsp, err := c.DeleteCredential(ctx, credentialId, reqEditors...)
+func (c *ClientWithResponses) DeleteCredentialWithResponse(ctx context.Context, credentialId PathCredentialId, params *DeleteCredentialParams, reqEditors ...RequestEditorFn) (*DeleteCredentialHTTPResp, error) {
+	rsp, err := c.DeleteCredential(ctx, credentialId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}

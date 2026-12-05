@@ -33414,6 +33414,27 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PathCredentialId"
+          },
+          {
+            "description": "Revoke the OAuth grant at the vendor first, when the credential's client names a revocation_url. Pass false when another credential still relies on the same grant: a vendor such as Google revokes every scope of a grant together.",
+            "examples": {
+              "example": {
+                "summary": "Example query value for `revoke`",
+                "value": false
+              }
+            },
+            "in": "query",
+            "name": "revoke",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Revoke the OAuth grant at the vendor first, when the credential's client names a revocation_url. Pass false when another credential still relies on the same grant: a vendor such as Google revokes every scope of a grant together.",
+              "examples": [
+                false
+              ],
+              "title": "Revoke",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
