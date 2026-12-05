@@ -6276,7 +6276,7 @@ type NoteUpdateRequest struct {
 // For managed providers (e.g. pipedream, direct_oauth2), token_url/client_id/client_secret
 // are optional — the connect flow handles authentication without caller-supplied client details.
 //
-// Examples: {"api":{"catalog_api_id":"stripe.com","name":"stripe","vendor":"stripe.com","version":"2024-04-10"},"authorize_url":"https://connect.stripe.com/oauth/authorize","client_id":"ca_example123","client_options":{"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","token_auth_method":"client_secret_basic","token_request_encoding":"json"},"client_secret":"example-secret","grant_type":"client_credentials","name":"Stripe live key","provider":"static","refresh_token":"example-refresh-token","runtime_config":{"headers":{"Stripe-Version":"2024-04-10"},"query_params":{"locale":"en-GB"}},"scopes":["read_write"],"server_variables":{"region":"eu"},"token_url":"https://connect.stripe.com/oauth/token","type":"oauth2"}
+// Examples: {"api":{"catalog_api_id":"stripe.com","name":"stripe","vendor":"stripe.com","version":"2024-04-10"},"authorize_url":"https://connect.stripe.com/oauth/authorize","client_id":"ca_example123","client_options":{"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","revocation_url":"https://oauth2.googleapis.com/revoke","token_auth_method":"client_secret_basic","token_request_encoding":"json"},"client_secret":"example-secret","grant_type":"client_credentials","name":"Stripe live key","provider":"static","refresh_token":"example-refresh-token","runtime_config":{"headers":{"Stripe-Version":"2024-04-10"},"query_params":{"locale":"en-GB"}},"scopes":["read_write"],"server_variables":{"region":"eu"},"token_url":"https://connect.stripe.com/oauth/token","type":"oauth2"}
 type OAuth2CreateRequest struct {
 	// Api Relaxed variant for request bodies where partial identification is allowed.
 	//
@@ -6295,7 +6295,7 @@ type OAuth2CreateRequest struct {
 
 	// ClientOptions How to talk to this vendor's authorize and token endpoints: token auth method and encoding, PKCE, a relayed redirect_uri, authorize parameters, and token-response fields kept as server variables.
 	//
-	// Examples: {"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","token_auth_method":"client_secret_basic","token_request_encoding":"json"}
+	// Examples: {"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","revocation_url":"https://oauth2.googleapis.com/revoke","token_auth_method":"client_secret_basic","token_request_encoding":"json"}
 	ClientOptions *OAuthClientOptions `json:"client_options,omitempty"`
 
 	// ClientSecret OAuth client secret; required for non-managed providers except the device_code grant. Stored encrypted; never returned after create.
@@ -6805,7 +6805,7 @@ type OAuthClientListResponse struct {
 
 // OAuthClientOptions How to talk to one vendor's authorize and token endpoints.
 //
-// Examples: {"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","token_auth_method":"client_secret_basic","token_request_encoding":"json"}
+// Examples: {"authorize_params":{"audience":"api.atlassian.com"},"keep_token_fields":{"instance_url":"instance_url"},"pkce":true,"redirect_uri":"https://app.example.com/oauth/callback","revocation_url":"https://oauth2.googleapis.com/revoke","token_auth_method":"client_secret_basic","token_request_encoding":"json"}
 type OAuthClientOptions struct {
 	// AuthorizeParams Extra authorize-URL parameters for this vendor; they win over the provider's authorize_extra_params and may not set protocol parameters.
 	//
@@ -6826,6 +6826,11 @@ type OAuthClientOptions struct {
 	//
 	// Examples: https://app.example.com/oauth/callback
 	RedirectUri *string `json:"redirect_uri,omitempty"`
+
+	// RevocationUrl The vendor's RFC 7009 token revocation endpoint. Deleting the credential revokes its grant there first.
+	//
+	// Examples: https://oauth2.googleapis.com/revoke
+	RevocationUrl *string `json:"revocation_url,omitempty"`
 
 	// TokenAuthMethod RFC 6749 §2.3.1 client authentication: the secret in the body, or HTTP Basic.
 	//

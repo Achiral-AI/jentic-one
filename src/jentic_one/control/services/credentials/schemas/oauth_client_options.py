@@ -65,6 +65,14 @@ class OAuthClientOptions(BaseModel):
         ),
         examples=[{"instance_url": "instance_url"}],
     )
+    revocation_url: str | None = Field(
+        default=None,
+        description=(
+            "The vendor's RFC 7009 token revocation endpoint. Deleting the credential "
+            "revokes its grant there first."
+        ),
+        examples=["https://oauth2.googleapis.com/revoke"],
+    )
     authorize_params: dict[str, str] = Field(
         default_factory=dict,
         description=(
@@ -73,6 +81,16 @@ class OAuthClientOptions(BaseModel):
         ),
         examples=[{"audience": "api.atlassian.com"}],
     )
+
+    @field_validator("revocation_url")
+    @classmethod
+    def _https_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("revocation_url must be an absolute https URL")
+        return value
 
     @field_validator("redirect_uri")
     @classmethod

@@ -13538,6 +13538,7 @@
               },
               "pkce": true,
               "redirect_uri": "https://app.example.com/oauth/callback",
+              "revocation_url": "https://oauth2.googleapis.com/revoke",
               "token_auth_method": "client_secret_basic",
               "token_request_encoding": "json"
             },
@@ -13624,6 +13625,7 @@
                 },
                 "pkce": true,
                 "redirect_uri": "https://app.example.com/oauth/callback",
+                "revocation_url": "https://oauth2.googleapis.com/revoke",
                 "token_auth_method": "client_secret_basic",
                 "token_request_encoding": "json"
               }
@@ -14971,6 +14973,7 @@
             },
             "pkce": true,
             "redirect_uri": "https://app.example.com/oauth/callback",
+            "revocation_url": "https://oauth2.googleapis.com/revoke",
             "token_auth_method": "client_secret_basic",
             "token_request_encoding": "json"
           }
@@ -15020,6 +15023,20 @@
             "description": "The callback registered with the vendor, when it is not this deployment's own (for example an app that relays the callback here).",
             "examples": [
               "https://app.example.com/oauth/callback"
+            ]
+          },
+          "revocation_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The vendor's RFC 7009 token revocation endpoint. Deleting the credential revokes its grant there first.",
+            "examples": [
+              "https://oauth2.googleapis.com/revoke"
             ]
           },
           "token_auth_method": {

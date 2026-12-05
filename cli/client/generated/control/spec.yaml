@@ -8000,6 +8000,7 @@ components:
             instance_url: instance_url
           pkce: true
           redirect_uri: https://app.example.com/oauth/callback
+          revocation_url: https://oauth2.googleapis.com/revoke
           token_auth_method: client_secret_basic
           token_request_encoding: json
         client_secret: example-secret
@@ -8851,6 +8852,7 @@ components:
         keep_token_fields: *id145
         pkce: true
         redirect_uri: https://app.example.com/oauth/callback
+        revocation_url: https://oauth2.googleapis.com/revoke
         token_auth_method: client_secret_basic
         token_request_encoding: json
       properties:
@@ -8878,6 +8880,13 @@ components:
           description: The callback registered with the vendor, when it is not this deployment's own (for example an app that relays the callback here).
           examples:
           - https://app.example.com/oauth/callback
+          type:
+          - string
+          - 'null'
+        revocation_url:
+          description: The vendor's RFC 7009 token revocation endpoint. Deleting the credential revokes its grant there first.
+          examples:
+          - https://oauth2.googleapis.com/revoke
           type:
           - string
           - 'null'
