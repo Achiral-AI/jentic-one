@@ -1126,11 +1126,20 @@ async def delete_credential(
         str,
         Path(description="ID of the credential.", openapi_examples=ex.example(ex.CREDENTIAL_ID)),
     ],
+    revoke: bool = Query(
+        default=True,
+        description=(
+            "Revoke the OAuth grant at the vendor first, when the credential's client names a "
+            "revocation_url. Pass false when another credential still relies on the same grant: "
+            "a vendor such as Google revokes every scope of a grant together."
+        ),
+        openapi_examples=ex.example(False),
+    ),
     identity: Identity = get_current_identity(required_permissions=["credentials:write"]),
     svc: CredentialService = Depends(get_credential_service),
 ) -> Response:
     """Delete a credential."""
-    await svc.delete(credential_id, identity=identity)
+    await svc.delete(credential_id, identity=identity, revoke=revoke)
     return Response(status_code=204)
 
 

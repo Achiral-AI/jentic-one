@@ -200,6 +200,17 @@ async def test_deletes_even_when_the_vendor_refuses_or_is_down(
     assert "credential_upstream_revoke_failed" in events
 
 
+async def test_deletes_without_revoking_when_asked_not_to(ctx: Context) -> None:
+    """Another credential still relies on the grant, so only this row goes."""
+    await _seed(ctx, client_options={"revocation_url": _REVOKE_URL})
+
+    with vendor(httpx.Response(200)) as requests:
+        await CredentialService(ctx).delete(_CRED_ID, identity=_USER, revoke=False)
+
+    assert requests == []
+    assert not await _exists(ctx)
+
+
 async def test_calls_no_one_without_a_revocation_url(ctx: Context) -> None:
     await _seed(ctx, client_options=None)
 

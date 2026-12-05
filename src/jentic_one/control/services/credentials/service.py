@@ -957,12 +957,13 @@ class CredentialService(_CredentialAccessMixin):
             )
         return view
 
-    async def delete(self, credential_id: str, *, identity: Identity) -> None:
+    async def delete(self, credential_id: str, *, identity: Identity, revoke: bool = True) -> None:
         """Delete a credential by ID (cascade removes siblings) and its agent bindings.
 
         An OAuth grant whose client names a ``revocation_url`` is revoked at the
         vendor first, outside the write transaction; a failed revocation is
-        logged and does not stop the delete.
+        logged and does not stop the delete. ``revoke=False`` skips it, for a
+        grant another credential still relies on.
         """
         access_filters = build_access_filters(identity, Credential, for_write=True)
         async with self._ctx.control_db.session() as session:
@@ -975,7 +976,7 @@ class CredentialService(_CredentialAccessMixin):
                     await OAuthClientCredentialRepository.get_by_credential(session, credential_id),
                     await OAuthTokenRepository.get_by_credential(session, credential_id),
                 )
-                if visible
+                if visible and revoke
                 else None
             )
         if revocation is not None:

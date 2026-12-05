@@ -133,17 +133,25 @@ export class CredentialsService {
      */
     public static deleteCredential({
         credentialId,
+        revoke = true,
     }: {
         /**
          * ID of the credential.
          */
         credentialId: string,
+        /**
+         * Revoke the OAuth grant at the vendor first, when the credential's client names a revocation_url. Pass false when another credential still relies on the same grant: a vendor such as Google revokes every scope of a grant together.
+         */
+        revoke?: boolean,
     }): CancelablePromise<void> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/credentials/{credential_id}',
             path: {
                 'credential_id': credentialId,
+            },
+            query: {
+                'revoke': revoke,
             },
             errors: {
                 400: `Bad Request`,
